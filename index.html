@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rota dos Encontros - Motoaventura Épica</title>
+    <meta name="description" content="Encontre rolês de moto, compartilhe fotos e rotas off-road. App old school pros bikers de verdade!">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* RESET & BASE */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Arial Black', Arial, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; overflow-x: hidden; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* HEADER - FIXO COM LOGO E MENU */
+        header { position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); z-index: 1000; padding: 1rem 0; transition: 0.3s; }
+        header.scrolled { background: rgba(0,0,0,1); box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 2rem; font-weight: bold; color: #ff6b35; text-shadow: 0 0 10px #ff6b35; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: bold; transition: 0.3s; position: relative; }
+        .nav-links a:hover { color: #ff6b35; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: #ff6b35; transition: 0.3s; }
+        .nav-links a:hover::after { width: 100%; }
+        .hamburger { display: none; flex-direction: column; cursor: pointer; gap: 4px; }
+        .hamburger span { width: 30px; height: 3px; background: #fff; transition: 0.3s; }
+
+        /* HERO - FULLSCREEN COM CALL TO ACTION */
+        .hero { height: 100vh; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="g" cx="50%" cy="50%"><stop offset="0%" stop-color="%23ff6b35"/><stop offset="100%" stop-color="%23e55a2b"/></radialGradient></defs><rect fill="%230f3460" width="1200" height="800"/><path fill="url(%23g)" d="M0 600Q300 400 600 550T1200 600V800H0Z"/><circle fill="%23ff6b35" opacity="0.3" cx="200" cy="500" r="100"/><circle fill="%23fff" opacity="0.2" cx="900" cy="450" r="80"/></svg>') center/cover no-repeat; display: flex; align-items: center; justify-content: center; text-align: center; position: relative; }
+        .hero::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); }
+        .hero-content { position: relative; z-index: 2; max-width: 800px; animation: fadeInUp 1s ease; }
+        .hero h1 { font-size: clamp(3rem, 8vw, 6rem); margin-bottom: 1rem; text-shadow: 0 0 20px #ff6b35; }
+        .hero p { font-size: 1.5rem; margin-bottom: 2rem; opacity: 0.9; }
+        .cta-btn { display: inline-block; background: linear-gradient(45deg, #ff6b35, #e55a2b); color: #fff; padding: 1.2rem 3rem; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 1.2rem; transition: all 0.3s; box-shadow: 0 10px 30px rgba(255,107,53,0.4); }
+        .cta-btn:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(255,107,53,0.6); }
+
+        /* SEÇÕES */
+        section { padding: 5rem 0; }
+        h2 { font-size: clamp(2.5rem, 5vw, 4rem); text-align: center; margin-bottom: 3rem; background: linear-gradient(45deg, #ff6b35, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+        /* SOBRE - 2 COLUNAS */
+        .sobre { background: rgba(255,255,255,0.05); }
+        .sobre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .sobre-text { font-size: 1.2rem; line-height: 1.8; }
+        .sobre-img { position: relative; }
+        .sobre-img::before { content: ''; position: absolute; top: -20px; right: -20px; width: 100%; height: 100%; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><path fill="%23ff6b35" opacity="0.1" d="M0 0Q100 50 200 0T400 100V300H0Z"/></svg>') no-repeat; }
+
+        /* GALERIA - MASONRY */
+        .galeria { background: rgba(0,0,0,0.3); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .galeria-item { position: relative; height: 250px; background: linear-gradient(45deg, #ff6b35, #16213e); border-radius: 20px; overflow: hidden; cursor: pointer; transition: all 0.5s; }
+        .galeria-item:hover { transform: scale(1.05); box-shadow: 0 20px 50px rgba(255,107,53,0.4); }
+        .galeria-item i { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 3rem; color: rgba(255,255,255,0.8); opacity: 0; transition: 0.3s; }
+        .galeria-item:hover i { opacity: 1; }
+
+        /* MAPA - GOOGLE MAPS INTEGRADO */
+        .mapa { background: #0f3460; text-align: center; }
+        #map { height: 400px; width: 100%; border-radius: 20px; margin-top: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+        /* APP DOWNLOAD - CARDS */
+        .app { background: rgba(255,255,255,0.05); }
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        .app-card { background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 20px; text-align: center; transition: 0.3s; backdrop-filter: blur(10px); }
+        .app-card:hover { background: rgba(255,107,53,0.2); transform: translateY(-10px); }
+        .app-card i { font-size: 4rem; color: #ff6b35; margin-bottom: 1rem; }
+
+        /* FORMULÁRIO ENCONTROS */
+        .encontros form { max-width: 600px; margin: 0 auto; display: grid; gap: 1.5rem; }
+        input, textarea, button { padding: 1rem; border: none; border-radius: 10px; font-size: 1.1rem; font-family: inherit; }
+        input, textarea { background: rgba(255,255,255,0.1); color: #fff; backdrop-filter: blur(10px); }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.7); }
+        button { background: linear-gradient(45deg, #ff6b35, #e55a2b); color: #fff; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { transform: scale(1.05); }
+
+        /* FOOTER */
+        footer { background: rgba(0,0,0,0.9); padding: 2rem 0; text-align: center; }
+        .social { display: flex; justify-content: center; gap: 2rem; margin-top: 1rem; }
+        .social a { color: #fff; font-size: 1.5rem; transition: 0.3s; }
+        .social a:hover { color: #ff6b35; transform: translateY(-3px); }
+
+        /* RESPONSIVO */
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-links { display: none; position: fixed; top: 80px; left: 0; width: 100%; background: rgba(0,0,0,0.98); flex-direction: column; padding: 2rem; gap: 1rem; }
+            .nav-links.active { display: flex; }
+            .sobre-grid { grid-template-columns: 1fr; text-align: center; }
+            .hero h1 { font-size: 3rem; }
+        }
+
+        /* ANIMAÇÕES */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        section { animation: fadeInUp 1s ease; }
+        .galeria-item:nth-child(1) { animation-delay: 0.1s; }
+        .galeria-item:nth-child(2) { animation-delay: 0.2s; }
+        .galeria-item:nth-child(3) { animation-delay: 0.3s; }
+
+        /* SCROLL SUAVE */
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <nav class="container">
+            <div class="logo">🚀 Rota dos Encontros</div>
+            <ul class="nav-links">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#sobre">Sobre</a></li>
+                <li><a href="#galeria">Fotos</a></li>
+                <li><a href="#mapa">Rotas</a></li>
+                <li><a href="#app">App</a></li>
+                <li><a href="#encontros">Rolê</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <h1>Motoaventura Épica</h1>
+            <p>Encontre os melhores rolês de moto, compartilhe fotos off-road e marque encontros com a galera. Old school pros bikers de verdade!</p>
+            <a href="#app" class="cta-btn">Baixar App Grátis <i class="fas fa-download"></i></a>
+        </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="sobre" class="sobre container">
+        <h2><i class="fas fa-motorcycle"></i> Por Que Motoaventura?</h2>
+        <div class="sobre-grid">
+            <div class="sobre-text">
+                <p>Rota dos Encontros é o app que une motociclistas de todo Brasil. Crie rotas, poste fotos da tua Harley ou trail, marque paradas em postos lendários e evite brigas desnecessárias.</p>
+                <p>Parceria oficial com <strong>Dark Rattlesnakes</strong> - som pesado pra acelerar!</p>
+            </div>
+            <div class="sobre-img">
+                <i class="fas fa-route fa-5x" style="color: #ff6b35; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALERIA -->
+    <section id="galeria" class="galeria container">
+        <h2><i class="fas fa-images"></i> Galeria dos Rolês</h2>
+        <div class="grid">
+            <div class="galeria-item"><i class="fas fa-motorcycle"></i></div>
+            <div class="galeria-item"><i class="fas fa-mountain"></i></div>
+            <div class="galeria-item"><i class="fas fa-campground"></i></div>
+            <div class="galeria-item"><i class="fas fa-users"></i></div>
+            <div class="galeria-item"><i class="fas fa-fire"></i></div>
+            <div class="galeria-item"><i class="fas fa-star"></i></div>
+        </div>
+    </section>
+
+    <!-- MAPA -->
+    <section id="mapa" class="mapa container">
+        <h2><i class="fas fa-map-marked-alt"></i> Próximos Encontros</h2>
+        <p>Exemplo: Foz do Iguaçu → Paranhos (MS) - 450km off-road</p>
+        <div id="map"></div>
+    </section>
+
+    <!-- APP -->
+    <section id="app" class="app container">
+        <h2><i class="fas fa-mobile-alt"></i> Baixe Agora</h2>
+        <div class="app-grid">
+            <div class="app-card">
+                <i class="fab fa-android fa-4x"></i>
+                <h3>Android</h3>
+                <a href="https://rotadosencontros.app.br" class="cta-btn" style="padding: 0.8rem 1.5rem; font-size: 1rem;">Instalar APK</a>
+            </div>
+            <div class="app-card">
+                <i class="fas fa-globe fa-4x"></i>
+                <h3>Web App</h3>
+                <a href="https://rota-dos-encontros-d5ba3b87.base44.app" class="cta-btn" style="padding: 0.8rem 1.5rem; font-size: 1rem;">Acessar Online</a>
+            </div>
+            <div class="app-card">
+                <i class="fab fa-whatsapp fa-4x"></i>
+                <h3>Grupo Whats</h3>
+                <a href="https://wa.me/5545999999999?text=Vi%20no%20Rota%20dos%20Encontros!" class="cta-btn" style="padding: 0.8rem 1.5rem; font-size: 1rem;">Entrar no Grupo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ENCONTROS -->
+    <section id="encontros" class="encontros container">
+        <h2><i class="fas fa-calendar-plus"></i> Marque Seu Rolê</h2>
+        <form id="formRolê">
+            <input type="text" placeholder="Cidade de Partida (ex: Foz do Iguaçu)" required>
+            <input type="text" placeholder="Destino (ex: Paranhos-MS)" required>
+            <input type="date" required>
+            <textarea placeholder="Descrição: Off-road? Asfalto? Quantos kms? Traga cerva!" rows="4" required></textarea>
+            <button type="submit"><i class="fas fa-paper-plane"></i> Publicar Encontro</button>
+        </form>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Rota dos Encontros. Feito pros bikers que vivem a estrada. <i class="fas fa-heart" style="color: #ff6b35;"></i></p>
+            <div class="social">
+                <a href="https://rotadosencontros.app.br"><i class="fas fa-motorcycle"></i></a>
+                <a href="https://wa.me/5545999999999"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://instagram.com/rotadosencontros"><i class="fab fa-instagram"></i></a>
+                <a href="https://youtube.com/@darkrattlesnakes"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // MENU MOBILE
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        hamburger.addEventListener('click', () => navLinks.classList.toggle('active'));
+
+        // HEADER SCROLL
+        window.addEventListener('scroll', () => {
+            document.querySelector('header').classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // FORM SUBMIT (SIMULA ENVIO)
+        document.getElementById('formRolê').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('🛵 Rolê publicado! Galera já tá vendo no app. Dale! 🚀');
+            e.target.reset();
+        });
+
+        // GOOGLE MAPS (SUBSTITUA PELA TUA API KEY)
+        function initMap() {
+            const foz = { lat: -25.4208, lng: -54.5858 };
+            const map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 8,
+                center: foz,
+                styles: [{"featureType": "all", "elementType": "geometry", "stylers": [{"color": "#1a1a2e"}]}, {"featureType": "road", "elementType": "geometry", "stylers": [{"color": "#ff6b35"}]}]
+            });
+            new google.maps.Marker({ position: foz, map, title: 'Foz HQ - Rota Off-Road' });
+        }
+
+        // CARREGA MAPA (API KEY GRÁTIS: https://developers.google.com/maps)
+        // Descomenta e cola tua key:
+        // const script = document.createElement('script');
+        // script.src = 'https://maps.googleapis.com/maps/api/js?key=TUA_API_KEY_AQUI&callback=initMap';
+        // script.async = true;
+        // document.head.appendChild(script);
+
+        // EFEITO GALERIA (MOUSEMOVE)
+        document.querySelectorAll('.galeria-item').forEach(item => {
+            item.addEventListener('mousemove', (e) => {
+                const rect = item.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                item.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,107,53,0.4), transparent 50%), linear-gradient(45deg, #ff6b35, #16213e)`;
+            });
+        });
+    </script>
+
+    <!-- GOOGLE MAPS PLACEHOLDER (SEM KEY, MOSTRA SVG) -->
+    <script>
+        if (typeof google === 'undefined') {
+            document.getElementById('map').innerHTML = `
+                <svg viewBox="0 0 600 400" style="width:100%;height:100%;border-radius:20px;">
+                    <rect fill="#0f3460" width="600" height="400" rx="20"/>
+                    <path fill="#ff6b35" d="M300 50Q250 150 300 250Q350 150 300 50Z"/>
+                    <circle fill="#fff" opacity="0.8" cx="300" cy="100" r="20"/>
+                    <text fill="#fff" font-size="18" x="300" y="380" text-anchor="middle">Foz → Paranhos (450km 🔥)</text>
+                    <text fill="#ff6b35" font-size="24" font-weight="bold" x="300" y="200" text-anchor="middle">🚀 ROTA ATIVA</text>
+                </svg>
+            `;
+        }
+    </script>
+</body>
+</html>
